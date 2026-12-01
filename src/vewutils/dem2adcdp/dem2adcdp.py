@@ -153,43 +153,19 @@ class DEM2DP:
                 if self.node_polygon == 'dual':
                     polys.append(self.dual_cell(i))
                     continue
-                pts = []
-                elems = self.mesh.n2e[i]
-                j = elems[0]
-                jtri = list(self.mesh.tri[j,:])
-                idx = jtri.index(i)
-                i0 = jtri[(idx + 1) % 3]
-                i1 = jtri[(idx + 2) % 3]
-                pts = [i0, i1]
-                elems = elems[1:]
-                while True:
-                    found = False
-                    for jjj, jj in enumerate(elems):
-                        jtri = list(self.mesh.tri[jj,:])
-                        if i1 in jtri:
-                            idx = jtri.index(i1)
-                            i2 = jtri[(idx + 1) % 3]
-                            if i2 != i and not i2 in pts:
-                                found = True
-                                break
-                    if not found:
-                        if i in pts:
-                            break
-                        else:
-                            i1 = i
-                            pts.append(i1)
-                    else:
-                        i1 = i2
-                        pts.append(i1)
-                        if i1 == i0:
-                            break
-
-                polys.append(Polygon(zip(self.mesh.coord.loc[pts, 'Longitude'],self.mesh.coord.loc[pts, 'Latitude'])))
+                polys.append(self.patch_cell(i))
 
             queue.put(len(nodes_chunk))
 
         return polys
 
+
+    def patch_cell(self, i):
+        """All elements around node i (the union of its adjacent triangles), for interior and boundary nodes alike."""
+        lon = self.mesh.coord['Longitude'].values
+        lat = self.mesh.coord['Latitude'].values
+        tris = [Polygon([(lon[k], lat[k]) for k in self.mesh.tri[j,:]]) for j in self.mesh.n2e[i]]
+        return unary_union(tris)
 
     def dual_cell(self, i):
         """Median-dual control area of node i: in each adjacent element, the quadrilateral
