@@ -44,6 +44,7 @@ class DEM2DP:
     
     def __init__(self):
         self.target_loaded = False
+        self.node_polygon = 'patch'
 
     def read_mesh(self, meshfile):
         self.mesh = Mesh()
@@ -149,6 +150,9 @@ class DEM2DP:
                     continue
 
                 # generate poly
+                if self.node_polygon == 'dual':
+                    polys.append(self.dual_cell(i))
+                    continue
                 pts = []
                 elems = self.mesh.n2e[i]
                 j = elems[0]
@@ -186,6 +190,25 @@ class DEM2DP:
 
         return polys
 
+
+    def dual_cell(self, i):
+        """Median-dual control area of node i: in each adjacent element, the quadrilateral
+        node - edge midpoint - centroid - edge midpoint (one third of the element's area)."""
+        lon = self.mesh.coord['Longitude'].values
+        lat = self.mesh.coord['Latitude'].values
+        quads = []
+        for j in self.mesh.n2e[i]:
+            jtri = list(self.mesh.tri[j,:])
+            idx = jtri.index(i)
+            a = jtri[(idx + 1) % 3]
+            b = jtri[(idx + 2) % 3]
+            cx = (lon[i] + lon[a] + lon[b]) / 3.0
+            cy = (lat[i] + lat[a] + lat[b]) / 3.0
+            quads.append(Polygon([(lon[i], lat[i]),
+                                  ((lon[i] + lon[a]) / 2.0, (lat[i] + lat[a]) / 2.0),
+                                  (cx, cy),
+                                  ((lon[i] + lon[b]) / 2.0, (lat[i] + lat[b]) / 2.0)]))
+        return unary_union(quads)
 
     def obtain_zonal_stats_for_node(self, tiffile, gdfpolys, method, nodes):
         global queue
@@ -870,6 +893,8 @@ def get_parser():
     parser.add_argument('--min-depth-tapering-end', action='store', required=False, type=float, default=99999.0, help='Depth at which tapering of the minimum depth application ends')
     parser.add_argument('--max-depth', action='store', required=False, type=float, default=100000.0, help='Maximum depth value to be assigned to mesh nodes')
     parser.add_argument('--method', required=False, default='mean', help='Extract method for elevation values (mean, max, min, percentile_<percentile>)')
+    parser.add_argument('--node-polygon', required=False, default='patch', choices=['patch', 'dual'], help='Area sampled for each node: patch = all elements around the node (default), dual = the median-dual control area (one third of each adjacent element, bounded by the edge midpoints and the element centroids)')
+    parser.add_argument('--min-count', action='store', required=False, type=int, default=100, help='Minimum number of DEM pixels in a node polygon for its depth to be assigned')
     parser.add_argument('--ignore-tiff', action='store_true', required=False, help='Ignore values in tiff file and apply min-depth/max-depth only')
     parser.add_argument('--ignore-land-pixels', action='store_true', required=False, help='Ignore any DEM pixels which have elevation values greater than 0')
     parser.add_argument('--convert-feet-to-meters', action='store_true', required=False, help='Convert elevation units from feet to meters (multiply by 0.3048)')
@@ -896,6 +921,9 @@ def main(args=None):
         dem2dp.convert_feet_to_meters = True
     else:
         dem2dp.convert_feet_to_meters = False
+
+    # Area sampled for each node
+    dem2dp.node_polygon = args.node_polygon
 
     # Read mesh file
     dem2dp.read_mesh(args.meshfile)
@@ -960,6 +988,7 @@ def main(args=None):
     # Assign depths
     print('assigning depths', flush=True)
     dem2dp.assign_mesh_depth(
+        min_count=args.min_count,
         ignore_channelnodes=not args.assign_channelnode_depths,
         land_only=args.land_only,
         submerged_only=args.submerged_only,
