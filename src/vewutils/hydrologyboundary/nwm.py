@@ -6,11 +6,11 @@ def getDischarge(repository_version, init_date, end_date, dt, dest_feature_ids):
     import sys
     from pathlib import Path
     import numpy as np
-    import wget
     from datetime import datetime
-    import boto3
-    from botocore import UNSIGNED
-    from botocore.config import Config
+    if repository_version != 'operational':
+        import boto3
+        from botocore import UNSIGNED
+        from botocore.config import Config
 
     # init_date = datetime.strptime(init, '%Y%m%d %H:%M:%S')
     # end_date = datetime.strptime(end, '%Y%m%d %H:%M:%S')
@@ -119,6 +119,35 @@ def getDischarge(repository_version, init_date, end_date, dt, dest_feature_ids):
                 except:
                     s3.download_file(url,path,cache_filename)
                     pass
+            ds = nc.Dataset(cache_filename)
+            if i == 0:
+                feature_id = ds['feature_id'][:]
+                lut = {v:i for i, v in enumerate(feature_id.data)}
+                ids = [lut[f] for f in dest_feature_ids]
+            Q[:,i] = [ds['streamflow'][id] for id in ids]
+            ds.close()
+    elif repository_version == 'operational':
+        # NWM operational analysis (analysis_assim, tm00) archived on Google Cloud since 2018-09-17
+        import urllib.request
+        url='https://storage.googleapis.com/national-water-model'
+        print('Retrieving data from {:s}'.format(url))
+        for i in range(ndt):
+            path = t_name[i].strftime('nwm.%Y%m%d') + '/analysis_assim/' + \
+                   t_name[i].strftime('nwm.t%Hz') + '.analysis_assim.channel_rt.tm00.conus.nc'
+            cachedir = os.environ["NWMOP_RES_CACHE_DIR"]
+            cache_filename = cachedir + '/' + path
+
+            if Path(cache_filename).is_file():
+                print('Found in local cache: {:s} ({:d}/{:d})'.format(path,(i+1),ndt))
+            else:
+                print('Downloading {:s} ({:d}/{:d})'.format(path,(i+1),ndt))
+                Path(cache_filename).parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    urllib.request.urlretrieve(url + '/' + path, cache_filename + '.part')
+                except:
+                    urllib.request.urlretrieve(url + '/' + path, cache_filename + '.part')
+                    pass
+                os.replace(cache_filename + '.part', cache_filename)
             ds = nc.Dataset(cache_filename)
             if i == 0:
                 feature_id = ds['feature_id'][:]
