@@ -25,6 +25,9 @@ dependencies:
   - plotly
   - utm
   - xarray
+  - zarr>=2.13,<3
+  - fsspec
+  - aiohttp
   - pyyaml
   - appdirs
   - nco
