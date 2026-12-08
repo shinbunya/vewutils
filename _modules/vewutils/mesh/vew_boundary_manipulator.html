@@ -241,7 +241,8 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">boundaries</span><span class="p">[</span><span class="s1">'64'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">vew_boundary</span><span class="p">]</span>
             
-        <span class="k">return</span> <span class="n">AdcircMesh</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">mesh</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">mesh</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">elements</span><span class="p">,</span> <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">AdcircMesh</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">mesh</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">mesh</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">elements</span><span class="p">,</span> <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span><span class="p">,</span>
+                          <span class="n">description</span><span class="o">=</span><span class="n">mesh</span><span class="o">.</span><span class="n">description</span> <span class="ow">or</span> <span class="s1">'VEW boundary added by vewutils'</span><span class="p">)</span></div>
 
     
 <div class="viewcode-block" id="VEWBoundaryManipulator.ensure_barrier_heights_above_banks">

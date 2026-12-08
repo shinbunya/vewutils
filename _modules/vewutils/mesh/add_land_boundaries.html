@@ -329,10 +329,13 @@
         
         <span class="c1"># Create new mesh with added boundaries</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Creating new mesh with added boundaries..."</span><span class="p">)</span>
+        <span class="c1"># Keep the grid title: adcprep skips blank leading lines when looking for it,</span>
+        <span class="c1"># so an empty title makes it read the NE/NP line as the title.</span>
         <span class="n">new_mesh</span> <span class="o">=</span> <span class="n">AdcircMesh</span><span class="p">(</span>
             <span class="n">nodes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_mesh</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span>
             <span class="n">elements</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_mesh</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">elements</span><span class="p">,</span>
-            <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span>
+            <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span><span class="p">,</span>
+            <span class="n">description</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_mesh</span><span class="o">.</span><span class="n">description</span> <span class="ow">or</span> <span class="s1">'land boundaries added by vewutils'</span>
         <span class="p">)</span>
         
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Successfully added </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">land_boundaries</span><span class="p">)</span><span class="si">}</span><span class="s2"> land boundary segments"</span><span class="p">)</span>

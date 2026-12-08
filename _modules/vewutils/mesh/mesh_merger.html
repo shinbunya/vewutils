@@ -89,6 +89,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">cKDTree</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">vewutils.mesh.vew_boundary_manipulator</span><span class="w"> </span><span class="kn">import</span> <span class="n">VEWBoundaryManipulator</span>
 
+<span class="c1"># Title written on the first line of merged meshes (adcprep needs a non-blank title line)</span>
+<span class="n">MERGED_MESH_DESCRIPTION</span> <span class="o">=</span> <span class="s2">"merged by vewutils"</span>
+
 
 <div class="viewcode-block" id="MergeStrategy">
 <a class="viewcode-back" href="../../../api/mesh.html#vewutils.mesh.mesh_merger.MergeStrategy">[docs]</a>
@@ -460,7 +463,8 @@
             <span class="n">boundaries_new</span><span class="p">[</span><span class="n">ibtype</span><span class="p">]</span> <span class="o">=</span> <span class="n">new_boundaries</span>
 
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Creating final merged mesh..."</span><span class="p">)</span>
-        <span class="n">merged_mesh</span> <span class="o">=</span> <span class="n">AdcircMesh</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">combined_nodes</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">combined_elements</span><span class="p">,</span> <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries_new</span><span class="p">)</span>
+        <span class="n">merged_mesh</span> <span class="o">=</span> <span class="n">AdcircMesh</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">combined_nodes</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">combined_elements</span><span class="p">,</span> <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries_new</span><span class="p">,</span>
+                                 <span class="n">description</span><span class="o">=</span><span class="n">MERGED_MESH_DESCRIPTION</span><span class="p">)</span>
         
         <span class="c1"># Add VEW boundaries</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Finding paired nodes..."</span><span class="p">)</span>
@@ -487,7 +491,8 @@
             <span class="n">merged_mesh</span> <span class="o">=</span> <span class="n">AdcircMesh</span><span class="p">(</span>
                 <span class="n">nodes</span><span class="o">=</span><span class="n">merged_mesh</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span>
                 <span class="n">elements</span><span class="o">=</span><span class="n">merged_mesh</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">elements</span><span class="p">,</span>
-                <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span>
+                <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span><span class="p">,</span>
+                <span class="n">description</span><span class="o">=</span><span class="n">merged_mesh</span><span class="o">.</span><span class="n">description</span>
             <span class="p">)</span>
             
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Added </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">vewboundaries</span><span class="p">)</span><span class="si">}</span><span class="s2"> VEW boundary segments"</span><span class="p">)</span>
@@ -575,7 +580,8 @@
                 <span class="n">merged_mesh</span> <span class="o">=</span> <span class="n">AdcircMesh</span><span class="p">(</span>
                     <span class="n">nodes</span><span class="o">=</span><span class="n">new_nodes</span><span class="p">,</span>
                     <span class="n">elements</span><span class="o">=</span><span class="n">new_elements</span><span class="p">,</span>
-                    <span class="n">boundaries</span><span class="o">=</span><span class="n">new_boundaries</span>
+                    <span class="n">boundaries</span><span class="o">=</span><span class="n">new_boundaries</span><span class="p">,</span>
+                    <span class="n">description</span><span class="o">=</span><span class="n">merged_mesh</span><span class="o">.</span><span class="n">description</span>
                 <span class="p">)</span>
         
         <span class="c1"># Reorder the boundaries to have the VEW boundaries last</span>
@@ -587,7 +593,8 @@
         <span class="n">merged_mesh</span> <span class="o">=</span> <span class="n">AdcircMesh</span><span class="p">(</span>
             <span class="n">nodes</span><span class="o">=</span><span class="n">merged_mesh</span><span class="o">.</span><span class="n">nodes</span><span class="p">,</span>
             <span class="n">elements</span><span class="o">=</span><span class="n">merged_mesh</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">elements</span><span class="p">,</span>
-            <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span>
+            <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries</span><span class="p">,</span>
+            <span class="n">description</span><span class="o">=</span><span class="n">merged_mesh</span><span class="o">.</span><span class="n">description</span>
         <span class="p">)</span>
         
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Mesh merge complete!"</span><span class="p">)</span>
@@ -794,7 +801,8 @@
             <span class="n">boundaries_new</span><span class="p">[</span><span class="s1">'64'</span><span class="p">]</span> <span class="o">=</span> <span class="n">vew_boundaries</span>           
         
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Creating final merged mesh..."</span><span class="p">)</span>
-        <span class="n">merged_mesh</span> <span class="o">=</span> <span class="n">AdcircMesh</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">combined_nodes</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">combined_elements</span><span class="p">,</span> <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries_new</span><span class="p">)</span>
+        <span class="n">merged_mesh</span> <span class="o">=</span> <span class="n">AdcircMesh</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="n">combined_nodes</span><span class="p">,</span> <span class="n">elements</span><span class="o">=</span><span class="n">combined_elements</span><span class="p">,</span> <span class="n">boundaries</span><span class="o">=</span><span class="n">boundaries_new</span><span class="p">,</span>
+                                 <span class="n">description</span><span class="o">=</span><span class="n">MERGED_MESH_DESCRIPTION</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Merged </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">matching_nodes</span><span class="p">)</span><span class="si">}</span><span class="s2"> duplicate nodes"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Used </span><span class="si">{</span><span class="n">value_source</span><span class="si">}</span><span class="s2"> mesh values at </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">matching_nodes</span><span class="p">)</span><span class="si">}</span><span class="s2"> matching nodes"</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"Mesh merge complete!"</span><span class="p">)</span>
