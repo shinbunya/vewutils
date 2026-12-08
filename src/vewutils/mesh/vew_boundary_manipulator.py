@@ -149,7 +149,8 @@ class VEWBoundaryManipulator:
         else:
             boundaries['64'] = [vew_boundary]
             
-        return AdcircMesh(nodes=mesh.nodes, elements=mesh.elements.elements, boundaries=boundaries)
+        return AdcircMesh(nodes=mesh.nodes, elements=mesh.elements.elements, boundaries=boundaries,
+                          description=mesh.description or 'VEW boundary added by vewutils')
     
     @staticmethod
     def ensure_barrier_heights_above_banks(mesh: AdcircMesh, tolerance: float = 0.001) -> AdcircMesh:

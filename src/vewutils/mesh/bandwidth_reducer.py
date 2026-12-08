@@ -619,7 +619,8 @@ class BandwidthReducer:
         renumbered_mesh = AdcircMesh(
             nodes=new_nodes,
             elements=new_elements,
-            boundaries=new_boundaries
+            boundaries=new_boundaries,
+            description=self._mesh.description or 'renumbered by vewutils'
         )
         
         print("Bandwidth reduction complete!")

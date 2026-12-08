@@ -116,7 +116,8 @@ class SubmeshExporter:
         submesh = AdcircMesh(
             nodes=nodes_subset,
             elements=elements_subset,
-            boundaries={}
+            boundaries={},
+            description=(self._mesh.description + ' submesh') if self._mesh.description else 'submesh exported by vewutils'
         )
         
         print(f"Submesh created: {len(nodes_subset)} nodes, {len(elements_subset)} elements")

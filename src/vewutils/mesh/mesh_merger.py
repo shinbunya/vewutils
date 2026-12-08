@@ -13,6 +13,9 @@ from abc import ABC, abstractmethod
 from scipy.spatial import cKDTree
 from vewutils.mesh.vew_boundary_manipulator import VEWBoundaryManipulator
 
+# Title written on the first line of merged meshes (adcprep needs a non-blank title line)
+MERGED_MESH_DESCRIPTION = "merged by vewutils"
+
 
 class MergeStrategy(ABC):
     """Abstract base class for mesh merging strategies."""
@@ -359,7 +362,8 @@ class VEWBoundaryStrategy(MergeStrategy):
             boundaries_new[ibtype] = new_boundaries
 
         print("Creating final merged mesh...")
-        merged_mesh = AdcircMesh(nodes=combined_nodes, elements=combined_elements, boundaries=boundaries_new)
+        merged_mesh = AdcircMesh(nodes=combined_nodes, elements=combined_elements, boundaries=boundaries_new,
+                                 description=MERGED_MESH_DESCRIPTION)
         
         # Add VEW boundaries
         print("Finding paired nodes...")
@@ -386,7 +390,8 @@ class VEWBoundaryStrategy(MergeStrategy):
             merged_mesh = AdcircMesh(
                 nodes=merged_mesh.nodes,
                 elements=merged_mesh.elements.elements,
-                boundaries=boundaries
+                boundaries=boundaries,
+                description=merged_mesh.description
             )
             
             print(f"Added {len(vewboundaries)} VEW boundary segments")
@@ -474,7 +479,8 @@ class VEWBoundaryStrategy(MergeStrategy):
                 merged_mesh = AdcircMesh(
                     nodes=new_nodes,
                     elements=new_elements,
-                    boundaries=new_boundaries
+                    boundaries=new_boundaries,
+                    description=merged_mesh.description
                 )
         
         # Reorder the boundaries to have the VEW boundaries last
@@ -486,7 +492,8 @@ class VEWBoundaryStrategy(MergeStrategy):
         merged_mesh = AdcircMesh(
             nodes=merged_mesh.nodes,
             elements=merged_mesh.elements.elements,
-            boundaries=boundaries
+            boundaries=boundaries,
+            description=merged_mesh.description
         )
         
         print("Mesh merge complete!")
@@ -687,7 +694,8 @@ class MergedNodesStrategy(MergeStrategy):
             boundaries_new['64'] = vew_boundaries           
         
         print("Creating final merged mesh...")
-        merged_mesh = AdcircMesh(nodes=combined_nodes, elements=combined_elements, boundaries=boundaries_new)
+        merged_mesh = AdcircMesh(nodes=combined_nodes, elements=combined_elements, boundaries=boundaries_new,
+                                 description=MERGED_MESH_DESCRIPTION)
         print(f"Merged {len(matching_nodes)} duplicate nodes")
         print(f"Used {value_source} mesh values at {len(matching_nodes)} matching nodes")
         print("Mesh merge complete!")

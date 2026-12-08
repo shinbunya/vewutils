@@ -299,7 +299,8 @@ class MeshSubtractor:
                 
         # Create new mesh
         print("Creating final mesh object...")
-        new_mesh = AdcircMesh(nodes=nodes_new, elements=elements_new, boundaries=boundaries_new)
+        new_mesh = AdcircMesh(nodes=nodes_new, elements=elements_new, boundaries=boundaries_new,
+                              description=mesh_a.description or 'subtracted by vewutils')
         
         print("Mesh subtraction complete!")
         print(f"Original mesh: {len(triangles_a)} elements, {len(nodes_df)} nodes")

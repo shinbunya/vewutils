@@ -150,7 +150,8 @@ class FlowBoundaryRepairer:
         repaired_mesh = AdcircMesh(
             nodes=self._mesh.nodes,
             elements=self._mesh.elements.elements,
-            boundaries=boundaries
+            boundaries=boundaries,
+            description=self._mesh.description or 'flow boundaries repaired by vewutils'
         )
         
         return repaired_mesh
