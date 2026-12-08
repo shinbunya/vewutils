@@ -234,10 +234,13 @@ class LandBoundaryAdder:
         
         # Create new mesh with added boundaries
         print("Creating new mesh with added boundaries...")
+        # Keep the grid title: adcprep skips blank leading lines when looking for it,
+        # so an empty title makes it read the NE/NP line as the title.
         new_mesh = AdcircMesh(
             nodes=self._mesh.nodes,
             elements=self._mesh.elements.elements,
-            boundaries=boundaries
+            boundaries=boundaries,
+            description=self._mesh.description or 'land boundaries added by vewutils'
         )
         
         print(f"\nSuccessfully added {len(land_boundaries)} land boundary segments")
