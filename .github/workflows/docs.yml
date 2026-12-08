@@ -24,13 +24,13 @@ jobs:
           cache: 'pip'
           
       - name: Set up Conda
-        uses: conda-incubator/setup-miniconda@v2
+        uses: conda-incubator/setup-miniconda@v3
         with:
-          auto-update-conda: true
+          miniforge-version: latest
           python-version: '3.11'
           activate-environment: vewutils
           environment-file: environment.yml
-          channels: conda-forge,defaults
+          channels: conda-forge
           
       - name: Install dependencies
         shell: bash -l {0}
