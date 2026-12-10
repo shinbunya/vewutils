@@ -48,6 +48,9 @@ CONTRAIL_SOURCE_TZ = 'US/Eastern'
 # fetch returns. Do not pause in both places for the same query.
 OBS_QUERY_PAUSE_SEC = 1
 CONTRAIL_REQUEST_PAUSE_SEC = OBS_QUERY_PAUSE_SEC
+# (connect, read) timeout for NOAA CO-OPS requests, so a stalled server fails
+# the fetch instead of hanging it.
+NOAA_REQUEST_TIMEOUT_SEC = (15, 120)
 # A query that returned no observations is cached only when its end is at
 # least this far before now, so a quiet recent window is retried later.
 EMPTY_OBS_CACHE_LAG = timedelta(hours=24)
@@ -774,7 +777,12 @@ def _get_data_with_daily_cache(
     if not cache_dir:
         if cache_only:
             raise ValueError('cache_only requires cache_dir')
-        return fetch_range_fn(date_start_utc, date_end_utc)
+        name, lon, lat, f_time, f_wl = fetch_range_fn(date_start_utc, date_end_utc)
+        if f_time is None or f_wl is None:
+            # Failed fetch: return the same empty series as "no data".
+            f_time = pd.Series([], dtype='datetime64[ns, UTC]')
+            f_wl = pd.Series([], dtype=float)
+        return name, lon, lat, f_time, f_wl
 
     day_infos = _build_cache_day_infos(
         date_start_utc,
@@ -861,7 +869,12 @@ def _get_data_with_daily_cache(
             range_end = day_infos[j - 1]['end']
             name, lon, lat, f_time, f_wl = fetch_range_fn(range_start, range_end)
             _after_query()
-            if _no_observations(f_time, f_wl):
+            if f_time is None or f_wl is None:
+                print(
+                    f"Not caching {station_owner} {range_start} to {range_end} "
+                    "(fetch failed) -- will retry on a later run"
+                )
+            elif _no_observations(f_time, f_wl):
                 if group_settled:
                     _save_empty_observation_days(
                         station_owner, day_infos[i:j], name, lon, lat
@@ -964,6 +977,10 @@ def _fetch_noaa_range(station_id, date_start, date_end, datum, **kwargs):
     recently published reading gets a 200 response shaped like
     {"error": {"message": ...}} rather than an outright HTTP failure -- so
     callers can treat it as "no data" rather than a hard error.
+
+    If any chunk's request fails (a timeout, connection error, non-200
+    status or unreadable body), the time/wl series are None instead, so the
+    daily cache does not record the failure as days without observations.
     """
     tzutc = pytz.timezone('UTC')
 
@@ -983,12 +1000,14 @@ def _fetch_noaa_range(station_id, date_start, date_end, datum, **kwargs):
         obs_url = 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=NOS.COOPS.TAC.WL&begin_date={:s}&end_date={:s}&datum={:s}&station={:s}&time_zone=GMT&units=metric&format=json'\
             .format(date_start_str, date_end_str, datum, station_id)
         print(obs_url)
-        response = requests.get(obs_url)
-        if response.status_code != 200:
-            print(f"Failed to retrieve data: {response.status_code}")
-            date_start_i += timedelta(days=31)
-            continue
-        obs_data = response.json()
+        try:
+            response = requests.get(obs_url, timeout=NOAA_REQUEST_TIMEOUT_SEC)
+            if response.status_code != 200:
+                raise requests.HTTPError(f"HTTP {response.status_code}")
+            obs_data = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            print(f"NOAA request failed for station {station_id} {date_start_str}-{date_end_str}: {exc}")
+            return None, station_lon, station_lat, None, None
         if 'data' not in obs_data:
             # NOAA responds 200 with an {"error": {...}} body (e.g. "No data
             # was found") when this chunk has nothing -- most commonly the
@@ -1093,12 +1112,12 @@ def _fetch_usgs_range(station_id, date_start, date_end, datum, **kwargs):
     """Fetch USGS water level data for [date_start, date_end]; no caching.
 
     Uses the USGS Water Data API (continuous values). Returns a None
-    station_name (with empty time/wl series) if there is no data for this
-    window -- e.g. it reaches past what's been published yet -- or the
-    request fails, so callers can treat it as "no data" rather than a hard
-    error. Station metadata (monitoring-locations) is not time-windowed, so a
-    failure there still propagates as a genuine error (e.g. an invalid
-    station id).
+    station_name with empty time/wl series if the window has no data, e.g.
+    it reaches past what's been published yet. If the request fails, the
+    time/wl series are None instead, so the daily cache does not record the
+    failure as a day without observations. Station metadata
+    (monitoring-locations) is not time-windowed, so a failure there still
+    propagates as a genuine error (e.g. an invalid station id).
     """
     ft2m = 0.3048
 
@@ -1121,8 +1140,8 @@ def _fetch_usgs_range(station_id, date_start, date_end, datum, **kwargs):
             station_id, ['00065', '62620', '62623', '00062'], date_start, date_end
         )
     except Exception as exc:
-        print(f"No USGS interval data for station {station_id} {date_start_str} to {date_end_str}: {exc}")
-        return None, station_lon, station_lat, empty_time, empty_wl
+        print(f"USGS request failed for station {station_id} {date_start_str} to {date_end_str}: {exc}")
+        return None, station_lon, station_lat, None, None
 
     if not series:
         print(f"No USGS interval data for station {station_id} {date_start_str} to {date_end_str} (empty response)")
